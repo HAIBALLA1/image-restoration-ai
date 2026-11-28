@@ -41,16 +41,16 @@ def validation_filters(dataset: RestorationDataset, grids: DictConfig) -> dict:
     """Select each filter candidate by mean per-image validation MSE."""
     selected = {}
     for key, label in FILTER_LABELS.items():
-        candidates = [dict(candidate) for candidate in grids[key]]
-        if not candidates:
+        filter_options = [dict(candidate) for candidate in grids[key]]
+        if not filter_options:
             raise ValueError(f"Empty baseline grid: {key}")
-        losses = np.zeros(len(candidates))
+        total_losses = np.zeros(len(filter_options))
         for noisy, clean in dataset:
-            for index, parameters in enumerate(candidates):
+            for index, parameters in enumerate(filter_options):
                 restored = restore_classical(noisy, key, **parameters)
-                losses[index] += (restored - clean).square().mean().item()
-        best = int(losses.argmin())
-        selected[label] = (key, candidates[best], float(losses[best] / len(dataset)))
+                total_losses[index] += (restored - clean).square().mean().item()
+        best = int(total_losses.argmin())
+        selected[label] = (key, filter_options[best], float(total_losses[best] / len(dataset)))
     return selected
 
 
@@ -64,47 +64,53 @@ def score_condition(
     """Score identical input tensors and retain fixed and low-PSNR examples."""
     if warmup < 0:
         raise ValueError("Warmup must be nonnegative")
-    first, _ = dataset[0]
-    for apply in methods.values():
+    # Run each method before timing to reduce the cost of first-use initialization.
+    warmup_image, _ = dataset[0]
+    for restore in methods.values():
         for _ in range(warmup):
-            apply(first)
+            restore(warmup_image)
     scores = {name: [] for name in methods}
-    saved, labels = [], []
-    texture = []
-    worst, worst_index, worst_value = None, None, math.inf
+    example_images = []
+    labels = []
+    texture_scores = []
+    lowest_psnr_example, lowest_psnr_index, lowest_psnr = None, None, math.inf
     model_names = [name for name in MODEL_LABELS.values() if name in methods]
-    fallback = model_names or [classical]
-    fixed = {0, len(dataset) // 2}
+    example_ranking_methods = model_names or [classical]
+    example_indices = {0, len(dataset) // 2}
     for index, (noisy, clean) in enumerate(dataset):
-        horizontal = (clean[..., 1:] - clean[..., :-1]).abs().mean().item()
-        vertical = (clean[:, 1:] - clean[:, :-1]).abs().mean().item()
-        texture.append((horizontal + vertical) / 2)
+        # Neighboring pixel differences provide a simple measure of image texture.
+        horizontal_difference = (clean[..., 1:] - clean[..., :-1]).abs().mean().item()
+        vertical_difference = (clean[:, 1:] - clean[:, :-1]).abs().mean().item()
+        texture_scores.append((horizontal_difference + vertical_difference) / 2)
         panel = {"Ground Truth": clean}
-        for name, apply in methods.items():
+        for name, restore in methods.items():
             start = perf_counter_ns()
-            reconstruction = apply(noisy)
-            ms = (perf_counter_ns() - start) / 1e6
+            reconstruction = restore(noisy)
+            latency_ms = (perf_counter_ns() - start) / 1e6
             measured = image_metrics(reconstruction, clean)
-            scores[name].append(measured | {"latency_ms": ms})
+            measured["latency_ms"] = latency_ms
+            scores[name].append(measured)
             if visual and (name in {"Noisy Input", classical} or name in model_names):
                 panel[name] = reconstruction
-        if visual and index in fixed:
-            saved.append(panel)
+        if visual and index in example_indices:
+            example_images.append(panel)
             labels.append(f"Test image {index}")
-        if visual and index not in fixed:
-            value = min(scores[name][-1]["psnr"] for name in fallback)
-            if value < worst_value:
-                worst, worst_index, worst_value = panel, index, value
-    if worst is not None:
-        saved.append(worst)
-        labels.append(f"Low PSNR · image {worst_index}")
+        if visual and index not in example_indices:
+            value = min(scores[name][-1]["psnr"] for name in example_ranking_methods)
+            if value < lowest_psnr:
+                lowest_psnr_example, lowest_psnr_index, lowest_psnr = panel, index, value
+    # Include a difficult example alongside the two fixed comparison images.
+    if lowest_psnr_example is not None:
+        example_images.append(lowest_psnr_example)
+        labels.append(f"Low PSNR · image {lowest_psnr_index}")
     groups = {}
-    if len(texture) >= 3:
-        low, _, high = np.array_split(np.argsort(texture, kind="stable"), 3)
+    # Compare images in the lowest and highest thirds of the texture ranking.
+    if len(texture_scores) >= 3:
+        low, _, high = np.array_split(np.argsort(texture_scores, kind="stable"), 3)
         for label, indices in (("low", low), ("high", high)):
             groups[label] = {
                 "images": len(indices),
-                "mean_gradient": float(np.mean([texture[i] for i in indices])),
+                "mean_gradient": float(np.mean([texture_scores[i] for i in indices])),
                 "quality": {
                     method: summarize(
                         [
@@ -115,7 +121,12 @@ def score_condition(
                     for method, samples in scores.items()
                 },
             }
-    return {name: summarize(samples) for name, samples in scores.items()}, saved, labels, groups
+    return (
+        {name: summarize(samples) for name, samples in scores.items()},
+        example_images,
+        labels,
+        groups,
+    )
 
 
 def json_safe(value):
@@ -155,15 +166,15 @@ def benchmark(cfg: DictConfig, *, single: bool = False) -> dict:
     data = make_datasets(cfg)
     settings = cfg.benchmark
     methods = {"Noisy Input": lambda image: image}
-    sizes = {"Noisy Input": 0}
-    sources, missing = {}, {}
+    parameter_counts = {"Noisy Input": 0}
+    checkpoint_details, missing_checkpoints = {}, {}
     names = [cfg.model.name] if single else list(MODEL_LABELS)
     for name in names:
         path = Path(settings[name])
         if not path.is_file():
             if single:
                 raise FileNotFoundError(path)
-            missing[name] = str(path)
+            missing_checkpoints[name] = str(path)
             log.warning("Skipping %s; missing checkpoint %s", name, path)
             continue
         model, state = load_model(path, device)
@@ -171,29 +182,30 @@ def benchmark(cfg: DictConfig, *, single: bool = False) -> dict:
             raise ValueError(f"Expected {name} checkpoint at {path}")
         label = MODEL_LABELS[name]
         methods[label] = partial(predict, model, device=device)
-        sizes[label] = parameter_count(model)
+        parameter_counts[label] = parameter_count(model)
         with path.open("rb") as handle:
-            digest = hashlib.file_digest(handle, "sha256").hexdigest()
-        sources[label] = {"path": str(path), "sha256": digest, "config": state["config"]}
+            checkpoint_hash = hashlib.file_digest(handle, "sha256").hexdigest()
+        checkpoint_details[label] = {
+            "path": str(path),
+            "sha256": checkpoint_hash,
+            "config": state["config"],
+        }
     reference = (cfg.noise.kind, cfg.noise.intensity)
-    conditions = (
-        [reference]
-        if single
-        else list(
-            dict.fromkeys(
-                [reference]
-                + [
-                    (noise, level)
-                    for noise in ("gaussian", "salt_pepper", "poisson")
-                    for level in settings[noise]
-                ]
-            )
-        )
-    )
-    rows, chosen, texture_groups = [], [], []
+    conditions = [reference]
+    if not single:
+        for noise_type in ("gaussian", "salt_pepper", "poisson"):
+            for intensity in settings[noise_type]:
+                noise_condition = (noise_type, intensity)
+                if noise_condition not in conditions:
+                    conditions.append(noise_condition)
+
+    rows = []
+    filter_choices = []
+    texture_groups = []
     assets = Path(settings.assets)
     for noise, level in conditions:
         data["validation"].noise = data["test"].noise = (noise, level)
+        # Tune filters on validation images before measuring their test performance.
         selected = {} if single else validation_filters(data["validation"], settings.baseline_grid)
         classical = (
             min(selected, key=lambda label: selected[label][2]) if selected else "Noisy Input"
@@ -202,18 +214,19 @@ def benchmark(cfg: DictConfig, *, single: bool = False) -> dict:
             label: partial(restore_classical, name=key, **params)
             for label, (key, params, _) in selected.items()
         }
-        ordered = {"Noisy Input": methods["Noisy Input"]} | filters | methods
+        methods_in_display_order = {"Noisy Input": methods["Noisy Input"]} | filters | methods
         visual = (noise, level) == reference
-        scores, panels, labels, groups = score_condition(
-            data["test"], ordered, settings.warmup, visual, classical
+        scores, examples_to_plot, labels, groups = score_condition(
+            data["test"], methods_in_display_order, settings.warmup, visual, classical
         )
         for method, measured in scores.items():
-            training_noise = sources.get(method, {}).get("config", {}).get("noise")
-            condition = (
-                ("matched" if training_noise == {"kind": noise, "intensity": level} else "unseen")
-                if training_noise
-                else "n/a"
-            )
+            training_noise = checkpoint_details.get(method, {}).get("config", {}).get("noise")
+            condition = "n/a"
+            if training_noise:
+                if training_noise == {"kind": noise, "intensity": level}:
+                    condition = "matched"
+                else:
+                    condition = "unseen"
             rows.append(
                 {
                     "noise": noise,
@@ -221,22 +234,22 @@ def benchmark(cfg: DictConfig, *, single: bool = False) -> dict:
                     "method": method,
                     "condition": condition,
                     "images": len(data["test"]),
-                    "device": str(device) if method in sources else "cpu",
-                    "parameters": sizes.get(method, 0),
+                    "device": str(device) if method in checkpoint_details else "cpu",
+                    "parameters": parameter_counts.get(method, 0),
                     **measured,
                 }
             )
-        chosen.append(
+        filter_choices.append(
             {"noise": noise, "intensity": level, "filters": selected, "visual_baseline": classical}
         )
         texture_groups.append({"noise": noise, "intensity": level, "groups": groups})
-        if panels:
-            noisy = panels[0]["Noisy Input"].permute(1, 2, 0).numpy()
+        if examples_to_plot:
+            noisy = examples_to_plot[0]["Noisy Input"].permute(1, 2, 0).numpy()
             write_rgb(
                 assets / "examples" / "noisy_input.png", np.rint(noisy * 255).astype(np.uint8)
             )
             examples(
-                panels,
+                examples_to_plot,
                 labels,
                 assets / "examples",
                 f"{cfg.data.name} test · {noise} {level:g} · {classical}",
@@ -280,9 +293,9 @@ def benchmark(cfg: DictConfig, *, single: bool = False) -> dict:
             }
             for name, dataset in data.items()
         },
-        "checkpoints": sources,
-        "missing_checkpoints": missing,
-        "selected_filters": chosen,
+        "checkpoints": checkpoint_details,
+        "missing_checkpoints": missing_checkpoints,
+        "selected_filters": filter_choices,
         "texture_groups": texture_groups,
         "rows": rows,
     }

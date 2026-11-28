@@ -9,18 +9,26 @@ from torch import Tensor
 
 def image_metrics(prediction: Tensor, target: Tensor) -> dict[str, float]:
     """Measure MSE, PSNR and channel-averaged SSIM on CHW tensors."""
-    a = prediction.detach().float().cpu().numpy()
-    b = target.detach().float().cpu().numpy()
-    if a.shape != b.shape or a.ndim != 3 or min(a.shape[-2:]) < 3:
+    restored_image = prediction.detach().float().cpu().numpy()
+    clean_image = target.detach().float().cpu().numpy()
+    if (
+        restored_image.shape != clean_image.shape
+        or restored_image.ndim != 3
+        or min(restored_image.shape[-2:]) < 3
+    ):
         raise ValueError("Expected matching CHW images with height and width >= 3")
-    mse = float(np.mean(np.square(a - b), dtype=np.float64))
-    limit = min(7, *a.shape[-2:])
+    difference = restored_image - clean_image
+    mse = float(np.mean(np.square(difference), dtype=np.float64))
+    # SSIM needs an odd window that fits inside the image.
+    window_size = min(7, *restored_image.shape[-2:])
+    if window_size % 2 == 0:
+        window_size -= 1
     return {
         "mse": mse,
         "psnr": -10 * math.log10(mse) if mse else math.inf,
         "ssim": float(
             structural_similarity(
-                a, b, channel_axis=0, data_range=1.0, win_size=limit if limit % 2 else limit - 1
+                restored_image, clean_image, channel_axis=0, data_range=1.0, win_size=window_size
             )
         ),
     }

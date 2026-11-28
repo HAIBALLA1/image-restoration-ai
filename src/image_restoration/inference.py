@@ -18,12 +18,16 @@ log = logging.getLogger(__name__)
 
 @torch.inference_mode()
 def predict(model: nn.Module, image: Tensor, device: torch.device) -> Tensor:
-    return model(image.unsqueeze(0).to(device))[0].cpu()
+    # Add a batch dimension for the model and remove it for image export.
+    image_batch = image.unsqueeze(0).to(device)
+    restored_batch = model(image_batch)
+    return restored_batch[0].cpu()
 
 
 def write_rgb(path: Path, rgb: np.ndarray) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not cv2.imwrite(str(path), cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)):
+    bgr_image = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    if not cv2.imwrite(str(path), bgr_image):
         raise OSError(f"Could not write image: {path}")
 
 
@@ -36,33 +40,34 @@ def restore_images(
     compare: bool = False,
 ) -> list[Path]:
     device = resolve_device(device_name)
-    model, payload = load_model(checkpoint, device)
-    if expected_model and payload["model"]["name"] != expected_model:
+    model, checkpoint_data = load_model(checkpoint, device)
+    if expected_model and checkpoint_data["model"]["name"] != expected_model:
         raise ValueError(
-            f"Checkpoint contains {payload['model']['name']}, expected {expected_model}"
+            f"Checkpoint contains {checkpoint_data['model']['name']}, expected {expected_model}"
         )
-    folder = source.is_dir()
-    if folder and output.resolve().is_relative_to(source.resolve()):
+    source_is_folder = source.is_dir()
+    if source_is_folder and output.resolve().is_relative_to(source.resolve()):
         raise ValueError("Output directory must be outside the input directory")
-    images = image_paths(source) if folder else [source]
-    if not images:
+    input_paths = image_paths(source) if source_is_folder else [source]
+    if not input_paths:
         raise ValueError(f"No supported images in {source}")
-    written = []
-    for path in images:
-        rgb = read_rgb(path)
-        image = to_tensor(rgb.astype(np.float32) / 255)
-        start = perf_counter()
+    saved_paths = []
+    for path in input_paths:
+        rgb_image = read_rgb(path)
+        image = to_tensor(rgb_image.astype(np.float32) / 255)
+        start_time = perf_counter()
         restored = predict(model, image, device)
-        elapsed = (perf_counter() - start) * 1000
-        encoded = np.rint(restored.permute(1, 2, 0).numpy() * 255).astype(np.uint8)
-        relative = path.relative_to(source) if folder else Path(path.name)
-        destination = output / relative.with_name(relative.name + ".restored.png")
+        elapsed_ms = (perf_counter() - start_time) * 1000
+        # Convert CHW floats in [0, 1] to HWC bytes for PNG output.
+        output_image = np.rint(restored.permute(1, 2, 0).numpy() * 255).astype(np.uint8)
+        relative_path = path.relative_to(source) if source_is_folder else Path(path.name)
+        output_path = output / relative_path.with_name(relative_path.name + ".restored.png")
         if compare:
-            encoded = np.concatenate((rgb, encoded), axis=1)
-        write_rgb(destination, encoded)
-        written.append(destination)
-        log.info("%s → %s (%.3f ms, %s)", path, destination, elapsed, device)
-    return written
+            output_image = np.concatenate((rgb_image, output_image), axis=1)
+        write_rgb(output_path, output_image)
+        saved_paths.append(output_path)
+        log.info("%s → %s (%.3f ms, %s)", path, output_path, elapsed_ms, device)
+    return saved_paths
 
 
 def main() -> None:

@@ -28,11 +28,12 @@ def config(*overrides):
 @pytest.mark.parametrize("name", ["gaussian", "salt_pepper", "poisson"])
 def test_noise(name):
     image = np.full((11, 13, 3), 0.5, np.float32)
-    a = degrade(image, name, 0.25, np.random.default_rng(42))
-    b = degrade(image, name, 0.25, np.random.default_rng(42))
-    assert a.shape == image.shape and a.dtype == np.float32
-    assert np.array_equal(a, b) and not np.array_equal(a, image)
-    assert 0 <= a.min() <= a.max() <= 1
+    noisy_image = degrade(image, name, 0.25, np.random.default_rng(42))
+    repeated_image = degrade(image, name, 0.25, np.random.default_rng(42))
+    assert noisy_image.shape == image.shape and noisy_image.dtype == np.float32
+    assert np.array_equal(noisy_image, repeated_image)
+    assert not np.array_equal(noisy_image, image)
+    assert 0 <= noisy_image.min() <= noisy_image.max() <= 1
     assert np.array_equal(degrade(image, name, 0, np.random.default_rng(1)), image)
     with pytest.raises(ValueError):
         degrade(image, name, -1, np.random.default_rng(1))
@@ -82,12 +83,12 @@ def test_eval_noise_is_independent_of_training_epoch():
 def test_model(name, shape):
     torch.set_num_threads(2)
     model = build_model(name, 4, 8)
-    x = torch.rand(shape)
-    y = model(x)
-    assert y.shape == x.shape and torch.isfinite(y).all()
-    assert y.min() >= 0 and y.max() <= 1
-    y.mean().backward()
-    assert all(p.grad is not None for p in model.parameters())
+    input_images = torch.rand(shape)
+    restored_images = model(input_images)
+    assert restored_images.shape == input_images.shape and torch.isfinite(restored_images).all()
+    assert restored_images.min() >= 0 and restored_images.max() <= 1
+    restored_images.mean().backward()
+    assert all(parameter.grad is not None for parameter in model.parameters())
     assert parameter_count(model) > 0
 
 
@@ -139,13 +140,17 @@ def test_pipeline(tmp_path):
     cfg.training.resume = str(root / "last.pt")
     assert [row["epoch"] for row in train(cfg)] == [1, 2]
     assert read_checkpoint(root / "last.pt")["scheduler"]["last_epoch"] == 2
-    full = OmegaConf.create(OmegaConf.to_container(cfg, resolve=True))
-    full.training.resume = None
-    full.output = str(tmp_path / "uninterrupted")
-    train(full)
-    continued = read_checkpoint(root / "last.pt")["weights"]
-    uninterrupted = read_checkpoint(Path(full.output) / "last.pt")["weights"]
-    assert all(torch.equal(value, uninterrupted[key]) for key, value in continued.items())
+    # Compare resumed training with a fresh run through both epochs.
+    uninterrupted_config = OmegaConf.create(OmegaConf.to_container(cfg, resolve=True))
+    uninterrupted_config.training.resume = None
+    uninterrupted_config.output = str(tmp_path / "uninterrupted")
+    train(uninterrupted_config)
+    resumed_weights = read_checkpoint(root / "last.pt")["weights"]
+    uninterrupted_weights = read_checkpoint(Path(uninterrupted_config.output) / "last.pt")[
+        "weights"
+    ]
+    for parameter_name, weights in resumed_weights.items():
+        assert torch.equal(weights, uninterrupted_weights[parameter_name])
 
     image = np.full((19, 21, 3), (25, 103, 224), np.uint8)
     source = tmp_path / "source" / "nested" / "example.png"

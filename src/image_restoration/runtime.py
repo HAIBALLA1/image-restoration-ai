@@ -46,27 +46,28 @@ def setup(cfg: DictConfig) -> torch.device:
 
 
 def atomic_save(payload: dict, path: Path) -> None:
+    # Replace the checkpoint only after the new file has been written successfully.
     with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-        temporary = Path(handle.name)
+        temporary_path = Path(handle.name)
     try:
-        torch.save(payload, temporary)
-        temporary.replace(path)
+        torch.save(payload, temporary_path)
+        temporary_path.replace(path)
     finally:
-        temporary.unlink(missing_ok=True)
+        temporary_path.unlink(missing_ok=True)
 
 
 def read_checkpoint(path: Path) -> dict:
-    payload = torch.load(path, map_location="cpu", weights_only=True)
-    if not isinstance(payload, dict) or payload.get("version") != 1:
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(checkpoint, dict) or checkpoint.get("version") != 1:
         raise ValueError(f"Unsupported checkpoint format: {path}")
-    return payload
+    return checkpoint
 
 
 def load_model(path: Path, device: torch.device) -> tuple[torch.nn.Module, dict]:
-    payload = read_checkpoint(path)
-    model = build_model(**payload["model"])
-    model.load_state_dict(payload["weights"])
-    return model.to(device).eval(), payload
+    checkpoint = read_checkpoint(path)
+    model = build_model(**checkpoint["model"])
+    model.load_state_dict(checkpoint["weights"])
+    return model.to(device).eval(), checkpoint
 
 
 @contextmanager

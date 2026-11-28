@@ -14,8 +14,11 @@ def conv(in_channels: int, out_channels: int) -> nn.Sequential:
 
 
 def pad_image(x: Tensor) -> Tensor:
-    h, w = x.shape[-2:]
-    return F.pad(x, (0, max(8 - w, (-w) % 4), 0, max(8 - h, (-h) % 4)), mode="replicate")
+    height, width = x.shape[-2:]
+    # Two pooling layers need spatial dimensions divisible by four.
+    bottom_padding = max(8 - height, (-height) % 4)
+    right_padding = max(8 - width, (-width) % 4)
+    return F.pad(x, (0, right_padding, 0, bottom_padding), mode="replicate")
 
 
 class DenoisingAutoencoder(nn.Module):
@@ -36,8 +39,11 @@ class DenoisingAutoencoder(nn.Module):
         )
 
     def forward(self, x: Tensor) -> Tensor:
-        h, w = x.shape[-2:]
-        return self.decoder(self.encoder(pad_image(x)))[..., :h, :w]
+        height, width = x.shape[-2:]
+        padded_image = pad_image(x)
+        compressed_image = self.encoder(padded_image)
+        restored_image = self.decoder(compressed_image)
+        return restored_image[..., :height, :width]
 
 
 class UNet(nn.Module):
@@ -55,12 +61,17 @@ class UNet(nn.Module):
         self.decode1 = nn.Sequential(conv(c1 * 2, c1), conv(c1, c1), nn.Conv2d(c1, 3, 1))
 
     def forward(self, x: Tensor) -> Tensor:
-        h, w = x.shape[-2:]
-        first = self.first(pad_image(x))
-        second = self.second(self.pool(first))
-        bridge = self.bridge(self.pool(second))
-        d2 = self.decode2(torch.cat((self.up2(bridge), second), dim=1))
-        return self.decode1(torch.cat((self.up1(d2), first), dim=1)).sigmoid()[..., :h, :w]
+        height, width = x.shape[-2:]
+        full_size_features = self.first(pad_image(x))
+        half_size_features = self.second(self.pool(full_size_features))
+        compressed_features = self.bridge(self.pool(half_size_features))
+
+        # Join the upsampled features with the matching encoder features.
+        half_size_input = torch.cat((self.up2(compressed_features), half_size_features), dim=1)
+        half_size_decoded = self.decode2(half_size_input)
+        full_size_input = torch.cat((self.up1(half_size_decoded), full_size_features), dim=1)
+        restored_image = self.decode1(full_size_input).sigmoid()
+        return restored_image[..., :height, :width]
 
 
 def build_model(name: str, c1: int = 32, c2: int = 64) -> nn.Module:

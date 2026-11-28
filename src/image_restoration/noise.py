@@ -17,9 +17,15 @@ def degrade(
     if kind == "gaussian":
         noisy = clean + rng.normal(0, intensity, clean.shape)
     elif kind == "salt_pepper":
-        draws = rng.random((*clean.shape[:2], 1))
-        noisy = np.where(draws < intensity / 2, 0, np.where(draws < intensity, 1, clean))
+        # Use one random number for all color channels of a pixel.
+        pixel_draws = rng.random((*clean.shape[:2], 1))
+        black_pixels = pixel_draws < intensity / 2
+        white_pixels = (pixel_draws >= intensity / 2) & (pixel_draws < intensity)
+        noisy = np.where(black_pixels, 0, clean)
+        noisy = np.where(white_pixels, 1, noisy)
     else:
-        peak = max(intensity, 1e-6) ** -2
-        noisy = rng.poisson(clean.astype(np.float64) * peak) / peak
+        # Sample photon counts, then return them to the [0, 1] scale.
+        peak_count = max(intensity, 1e-6) ** -2
+        photon_counts = rng.poisson(clean.astype(np.float64) * peak_count)
+        noisy = photon_counts / peak_count
     return np.clip(noisy, 0, 1).astype(np.float32)

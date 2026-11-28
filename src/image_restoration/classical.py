@@ -8,23 +8,28 @@ from image_restoration.data import to_tensor
 
 
 def restore_classical(image: Tensor, name: str, **parameters: int | float) -> Tensor:
-    rgb = np.ascontiguousarray(image.permute(1, 2, 0).numpy())
+    rgb_image = np.ascontiguousarray(image.permute(1, 2, 0).numpy())
     if name == "gaussian":
-        size = int(parameters.pop("ksize", 3))
-        result = cv2.GaussianBlur(rgb, (size, size), **{"sigmaX": 0.8, **parameters})
+        kernel_size = int(parameters.pop("ksize", 3))
+        filtered_image = cv2.GaussianBlur(
+            rgb_image, (kernel_size, kernel_size), **{"sigmaX": 0.8, **parameters}
+        )
     elif name == "bilateral":
-        result = cv2.bilateralFilter(
-            rgb, **{"d": 5, "sigmaColor": 0.15, "sigmaSpace": 3, **parameters}
+        filtered_image = cv2.bilateralFilter(
+            rgb_image, **{"d": 5, "sigmaColor": 0.15, "sigmaSpace": 3, **parameters}
         )
     elif name in {"median", "nlm"}:
-        quantized = np.rint(rgb * 255).astype(np.uint8)
+        # These filter calls use 8-bit pixels. Convert back to floats afterward.
+        image_uint8 = np.rint(rgb_image * 255).astype(np.uint8)
         if name == "median":
-            filtered = cv2.medianBlur(quantized, **{"ksize": 3, **parameters})
+            filtered_uint8 = cv2.medianBlur(image_uint8, **{"ksize": 3, **parameters})
         else:
-            bgr = cv2.cvtColor(quantized, cv2.COLOR_RGB2BGR)
-            filtered = cv2.fastNlMeansDenoisingColored(bgr, **{"h": 8, "hColor": 8, **parameters})
-            filtered = cv2.cvtColor(filtered, cv2.COLOR_BGR2RGB)
-        result = filtered.astype(np.float32) / 255
+            bgr_image = cv2.cvtColor(image_uint8, cv2.COLOR_RGB2BGR)
+            filtered_uint8 = cv2.fastNlMeansDenoisingColored(
+                bgr_image, **{"h": 8, "hColor": 8, **parameters}
+            )
+            filtered_uint8 = cv2.cvtColor(filtered_uint8, cv2.COLOR_BGR2RGB)
+        filtered_image = filtered_uint8.astype(np.float32) / 255
     else:
         raise ValueError(f"Unknown filter: {name}")
-    return to_tensor(np.clip(result, 0, 1))
+    return to_tensor(np.clip(filtered_image, 0, 1))
