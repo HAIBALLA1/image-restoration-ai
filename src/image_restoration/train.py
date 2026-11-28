@@ -10,6 +10,7 @@ import hydra
 import torch
 from omegaconf import DictConfig, OmegaConf
 from torch import nn
+from torch.utils.data import DataLoader
 
 from image_restoration.data import make_datasets, make_loader
 from image_restoration.metrics import image_metrics, summarize
@@ -26,6 +27,33 @@ def objective(name: str) -> nn.Module:
     if name == "l1":
         return nn.L1Loss()
     raise ValueError(f"Unknown loss: {name}")
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader,
+    criterion: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scaler: torch.amp.GradScaler,
+    device: torch.device,
+    *,
+    amp: bool,
+) -> float:
+    """Update the model and return the mean training loss per image."""
+    model.train()
+    total_loss = 0.0
+    image_count = 0
+    for noisy, clean in loader:
+        noisy, clean = noisy.to(device), clean.to(device)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast(device.type, enabled=amp):
+            loss = criterion(model(noisy), clean)
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        total_loss += loss.detach().item() * len(clean)
+        image_count += len(clean)
+    return total_loss / image_count
 
 
 @torch.inference_mode()
@@ -109,21 +137,14 @@ def train(cfg: DictConfig) -> list[dict]:
             tracker.log_param("trainable_parameters", parameter_count(model))
         for epoch in range(first, settings.epochs + 1):
             data["train"].epoch = epoch
-            model.train()
-            total = 0.0
-            for noisy, clean in make_loader(data["train"], cfg, device):
-                noisy, clean = noisy.to(device), clean.to(device)
-                optimizer.zero_grad(set_to_none=True)
-                with torch.autocast(device.type, enabled=amp):
-                    loss = criterion(model(noisy), clean)
-                scaler.scale(loss).backward()
-                scaler.step(optimizer)
-                scaler.update()
-                total += loss.detach().item() * len(clean)
+            training_loader = make_loader(data["train"], cfg, device)
+            train_loss = train_one_epoch(
+                model, training_loader, criterion, optimizer, scaler, device, amp=amp
+            )
             row = validate(model, validation, criterion, device)
             row.update(
                 epoch=epoch,
-                train_loss=total / len(data["train"]),
+                train_loss=train_loss,
                 lr=optimizer.param_groups[0]["lr"],
             )
             if not math.isfinite(row["val_loss"]) or not math.isfinite(row["train_loss"]):
