@@ -1,0 +1,2392 @@
+{
+  "hardware": {
+    "platform": "Linux-6.1.0-21-amd64-x86_64-with-glibc2.41",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "cpu_threads": 4,
+    "accelerator": null
+  },
+  "versions": {
+    "torch": "2.7.1+cpu",
+    "opencv": "4.14.0",
+    "numpy": "2.4.6"
+  },
+  "timing": {
+    "warmup_per_method": 3,
+    "batch_size": 1,
+    "scope": "CPU tensor to CPU tensor; includes device transfers"
+  },
+  "config": {
+    "data": {
+      "name": "cifar10",
+      "root": "data",
+      "size": 32,
+      "count": 192,
+      "validation_fraction": 0.15,
+      "test_fraction": 0.15,
+      "augment": true,
+      "download": false,
+      "train_limit": 6000,
+      "validation_limit": 500,
+      "test_limit": 400
+    },
+    "model": {
+      "name": "dae",
+      "c1": 32,
+      "c2": 64
+    },
+    "seed": 42,
+    "device": "cpu",
+    "cpu_threads": 4,
+    "experiment": "cifar10-cpu",
+    "output": "checkpoints/dae",
+    "noise": {
+      "kind": "gaussian",
+      "intensity": 0.15
+    },
+    "training": {
+      "batch_size": 16,
+      "workers": 0,
+      "lr": 0.001,
+      "weight_decay": 0.0,
+      "epochs": 12,
+      "optimizer": "adam",
+      "loss": "mse",
+      "patience": 5,
+      "step_size": 6,
+      "gamma": 0.5,
+      "amp": true,
+      "resume": null
+    },
+    "tracking": {
+      "enabled": true,
+      "uri": "sqlite:///mlflow.db"
+    },
+    "benchmark": {
+      "output": "results/cifar10-cpu",
+      "assets": "assets",
+      "dae": "checkpoints/dae/best.pt",
+      "unet": "checkpoints/unet/best.pt",
+      "warmup": 3,
+      "gaussian": [
+        0.05,
+        0.15,
+        0.25
+      ],
+      "salt_pepper": [
+        0.05,
+        0.15
+      ],
+      "poisson": [
+        0.1,
+        0.2
+      ],
+      "baseline_grid": {
+        "gaussian": [
+          {
+            "ksize": 3,
+            "sigmaX": 0.6
+          },
+          {
+            "ksize": 5,
+            "sigmaX": 1.1
+          }
+        ],
+        "median": [
+          {
+            "ksize": 3
+          },
+          {
+            "ksize": 5
+          }
+        ],
+        "bilateral": [
+          {
+            "d": 5,
+            "sigmaColor": 0.12,
+            "sigmaSpace": 3
+          },
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          }
+        ],
+        "nlm": [
+          {
+            "h": 5,
+            "hColor": 5
+          },
+          {
+            "h": 12,
+            "hColor": 12
+          }
+        ]
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "images": 6000,
+      "index_sha256": "775ca2403a8f2a62255ceef8606d66b507d5ce0e52bd7c8ad397d5ea513f2318"
+    },
+    "validation": {
+      "images": 500,
+      "index_sha256": "f697394a76026b306ebe1c3a67e9adda619fd29436e1e61fad8dffbdeaca1631"
+    },
+    "test": {
+      "images": 400,
+      "index_sha256": "b9323c90a4ebccc2e9bd56e5618b46f9eee4ed6e0aaf76ea9922e04d46f9b134"
+    }
+  },
+  "checkpoints": {
+    "Autoencoder": {
+      "path": "checkpoints/dae/best.pt",
+      "sha256": "3c35062008ea56734876a8954bf2061835e7f925e12c1848879aae4d4d796939",
+      "config": {
+        "data": {
+          "name": "cifar10",
+          "root": "data",
+          "size": 32,
+          "count": 192,
+          "validation_fraction": 0.15,
+          "test_fraction": 0.15,
+          "augment": true,
+          "download": false,
+          "train_limit": 6000,
+          "validation_limit": 500,
+          "test_limit": 400
+        },
+        "model": {
+          "name": "dae",
+          "c1": 32,
+          "c2": 64
+        },
+        "seed": 42,
+        "device": "cpu",
+        "cpu_threads": 4,
+        "experiment": "cifar10-cpu",
+        "output": "checkpoints/dae",
+        "noise": {
+          "kind": "gaussian",
+          "intensity": 0.15
+        },
+        "training": {
+          "batch_size": 32,
+          "workers": 0,
+          "lr": 0.001,
+          "weight_decay": 0.0,
+          "epochs": 6,
+          "optimizer": "adam",
+          "loss": "mse",
+          "patience": 5,
+          "step_size": 4,
+          "gamma": 0.5,
+          "amp": true,
+          "resume": null
+        },
+        "tracking": {
+          "enabled": true,
+          "uri": "sqlite:///mlflow.db"
+        },
+        "benchmark": {
+          "output": "results/benchmark",
+          "assets": "results/benchmark/assets",
+          "dae": "checkpoints/dae/best.pt",
+          "unet": "checkpoints/unet/best.pt",
+          "warmup": 3,
+          "gaussian": [
+            0.05,
+            0.15,
+            0.25
+          ],
+          "salt_pepper": [
+            0.05,
+            0.15
+          ],
+          "poisson": [
+            0.1,
+            0.2
+          ],
+          "baseline_grid": {
+            "gaussian": [
+              {
+                "ksize": 3,
+                "sigmaX": 0.6
+              },
+              {
+                "ksize": 5,
+                "sigmaX": 1.1
+              }
+            ],
+            "median": [
+              {
+                "ksize": 3
+              },
+              {
+                "ksize": 5
+              }
+            ],
+            "bilateral": [
+              {
+                "d": 5,
+                "sigmaColor": 0.12,
+                "sigmaSpace": 3
+              },
+              {
+                "d": 7,
+                "sigmaColor": 0.25,
+                "sigmaSpace": 5
+              }
+            ],
+            "nlm": [
+              {
+                "h": 5,
+                "hColor": 5
+              },
+              {
+                "h": 12,
+                "hColor": 12
+              }
+            ]
+          }
+        }
+      }
+    },
+    "U-Net": {
+      "path": "checkpoints/unet/best.pt",
+      "sha256": "5dec78f5fb31e39c064734562d2a7d9799f555914db0d158e4ac05400b7ba39e",
+      "config": {
+        "data": {
+          "name": "cifar10",
+          "root": "data",
+          "size": 32,
+          "count": 192,
+          "validation_fraction": 0.15,
+          "test_fraction": 0.15,
+          "augment": true,
+          "download": false,
+          "train_limit": 6000,
+          "validation_limit": 500,
+          "test_limit": 400
+        },
+        "model": {
+          "name": "unet",
+          "c1": 32,
+          "c2": 64
+        },
+        "seed": 42,
+        "device": "cpu",
+        "cpu_threads": 4,
+        "experiment": "cifar10-cpu",
+        "output": "checkpoints/unet",
+        "noise": {
+          "kind": "gaussian",
+          "intensity": 0.15
+        },
+        "training": {
+          "batch_size": 32,
+          "workers": 0,
+          "lr": 0.001,
+          "weight_decay": 0.0,
+          "epochs": 6,
+          "optimizer": "adam",
+          "loss": "mse",
+          "patience": 5,
+          "step_size": 4,
+          "gamma": 0.5,
+          "amp": true,
+          "resume": null
+        },
+        "tracking": {
+          "enabled": true,
+          "uri": "sqlite:///mlflow.db"
+        },
+        "benchmark": {
+          "output": "results/benchmark",
+          "assets": "results/benchmark/assets",
+          "dae": "checkpoints/dae/best.pt",
+          "unet": "checkpoints/unet/best.pt",
+          "warmup": 3,
+          "gaussian": [
+            0.05,
+            0.15,
+            0.25
+          ],
+          "salt_pepper": [
+            0.05,
+            0.15
+          ],
+          "poisson": [
+            0.1,
+            0.2
+          ],
+          "baseline_grid": {
+            "gaussian": [
+              {
+                "ksize": 3,
+                "sigmaX": 0.6
+              },
+              {
+                "ksize": 5,
+                "sigmaX": 1.1
+              }
+            ],
+            "median": [
+              {
+                "ksize": 3
+              },
+              {
+                "ksize": 5
+              }
+            ],
+            "bilateral": [
+              {
+                "d": 5,
+                "sigmaColor": 0.12,
+                "sigmaSpace": 3
+              },
+              {
+                "d": 7,
+                "sigmaColor": 0.25,
+                "sigmaSpace": 5
+              }
+            ],
+            "nlm": [
+              {
+                "h": 5,
+                "hColor": 5
+              },
+              {
+                "h": 12,
+                "hColor": 12
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "missing_checkpoints": {},
+  "selected_filters": [
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 5,
+            "sigmaX": 1.1
+          },
+          0.005770190227543935
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.006815321795642376
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.00882593255955726
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 12,
+            "hColor": 12
+          },
+          0.01105044638644904
+        ]
+      },
+      "visual_baseline": "Gaussian Filter"
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 3,
+            "sigmaX": 0.6
+          },
+          0.0015407257020706312
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.00278126128774602
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.001097222976764897
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 5,
+            "hColor": 5
+          },
+          0.0016235486726509406
+        ]
+      },
+      "visual_baseline": "Bilateral Filter"
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 5,
+            "sigmaX": 1.1
+          },
+          0.009158705931156873
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 5
+          },
+          0.011568963243626058
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.03433769305795431
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 12,
+            "hColor": 12
+          },
+          0.044044338651932774
+        ]
+      },
+      "visual_baseline": "Gaussian Filter"
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 3,
+            "sigmaX": 0.6
+          },
+          0.005196028731297701
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.0024311173979658634
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 5,
+            "sigmaColor": 0.12,
+            "sigmaSpace": 3
+          },
+          0.015800550809130072
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 5,
+            "hColor": 5
+          },
+          0.01495406430400908
+        ]
+      },
+      "visual_baseline": "Median Filter"
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 5,
+            "sigmaX": 1.1
+          },
+          0.009350871356669814
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.00372719575004885
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.04642406555265188
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 12,
+            "hColor": 12
+          },
+          0.0444381882250309
+        ]
+      },
+      "visual_baseline": "Median Filter"
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 3,
+            "sigmaX": 0.6
+          },
+          0.0021013017918448894
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.0033115758053027093
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.001562403730058577
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 5,
+            "hColor": 5
+          },
+          0.0026681040744297208
+        ]
+      },
+      "visual_baseline": "Bilateral Filter"
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "filters": {
+        "Gaussian Filter": [
+          "gaussian",
+          {
+            "ksize": 3,
+            "sigmaX": 0.6
+          },
+          0.005457941140746698
+        ],
+        "Median Filter": [
+          "median",
+          {
+            "ksize": 3
+          },
+          0.006318097634008154
+        ],
+        "Bilateral Filter": [
+          "bilateral",
+          {
+            "d": 7,
+            "sigmaColor": 0.25,
+            "sigmaSpace": 5
+          },
+          0.007283548021689058
+        ],
+        "Non-Local Means": [
+          "nlm",
+          {
+            "h": 12,
+            "hColor": 12
+          },
+          0.006255464039742946
+        ]
+      },
+      "visual_baseline": "Gaussian Filter"
+    }
+  ],
+  "texture_groups": [
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.02046897226261457,
+              "mse_std": 0.0016501790324298404,
+              "psnr_mean": 16.90428134602096,
+              "psnr_std": 0.3713079100100394,
+              "ssim_mean": 0.40263502627833564,
+              "ssim_std": 0.10068229639233733
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.003746766408308112,
+              "mse_std": 0.0009461385251980125,
+              "psnr_mean": 24.401894996115715,
+              "psnr_std": 1.1055335822789154,
+              "ssim_mean": 0.7101199013083729,
+              "ssim_std": 0.0734719287315134
+            },
+            "Median Filter": {
+              "mse_mean": 0.005491801897982963,
+              "mse_std": 0.0006808911066500265,
+              "psnr_mean": 22.637058607047702,
+              "psnr_std": 0.5506680709615807,
+              "ssim_mean": 0.6193576877686515,
+              "ssim_std": 0.09453808397954543
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.008336978224809834,
+              "mse_std": 0.0008893607158733118,
+              "psnr_mean": 20.817372598644965,
+              "psnr_std": 0.5028291477301586,
+              "ssim_mean": 0.5491828710507991,
+              "ssim_std": 0.10744153448719107
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.00973556275997481,
+              "mse_std": 0.004248265220116542,
+              "psnr_mean": 20.593862990346786,
+              "psnr_std": 2.1613607953579215,
+              "ssim_mean": 0.5765565123353431,
+              "ssim_std": 0.12789162491558864
+            },
+            "Autoencoder": {
+              "mse_mean": 0.0035327590864177296,
+              "mse_std": 0.0015724623461840616,
+              "psnr_mean": 24.79342968813883,
+              "psnr_std": 1.4594694810388102,
+              "ssim_mean": 0.7435361925345748,
+              "ssim_std": 0.07600492624247432
+            },
+            "U-Net": {
+              "mse_mean": 0.0021738410562608898,
+              "mse_std": 0.0006664244537037488,
+              "psnr_mean": 26.785129337952092,
+              "psnr_std": 1.1347498204210358,
+              "ssim_mean": 0.8174078113107539,
+              "ssim_std": 0.05792460184542567
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.01969458169055142,
+              "mse_std": 0.0012433243988914948,
+              "psnr_mean": 17.065525380061814,
+              "psnr_std": 0.28232164030548346,
+              "ssim_mean": 0.6528430334607461,
+              "ssim_std": 0.0569502554212574
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.00832856770698436,
+              "mse_std": 0.002068531950092033,
+              "psnr_mean": 20.91222054010518,
+              "psnr_std": 0.9849520169745151,
+              "ssim_mean": 0.7598171005571696,
+              "ssim_std": 0.04765677697320012
+            },
+            "Median Filter": {
+              "mse_mean": 0.008622375919391273,
+              "mse_std": 0.0013104725378357577,
+              "psnr_mean": 20.690025290358108,
+              "psnr_std": 0.6232910313753489,
+              "ssim_mean": 0.7532121597376085,
+              "ssim_std": 0.050279552647377976
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.00959848203191288,
+              "mse_std": 0.0008001686110447458,
+              "psnr_mean": 20.19349745909449,
+              "psnr_std": 0.3703347170261909,
+              "ssim_mean": 0.7661605230847696,
+              "ssim_std": 0.04687641343792207
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.012488607627235334,
+              "mse_std": 0.00246593731187918,
+              "psnr_mean": 19.1219639048676,
+              "psnr_std": 0.879312361755665,
+              "ssim_mean": 0.7365410202427914,
+              "ssim_std": 0.062246935447095746
+            },
+            "Autoencoder": {
+              "mse_mean": 0.0076333547781546615,
+              "mse_std": 0.001855505316328777,
+              "psnr_mean": 21.2886868978078,
+              "psnr_std": 0.9830417384043526,
+              "ssim_mean": 0.7813869862628162,
+              "ssim_std": 0.05740102715461889
+            },
+            "U-Net": {
+              "mse_mean": 0.0035733214727545716,
+              "mse_std": 0.0006690918896189208,
+              "psnr_mean": 24.54118880777634,
+              "psnr_std": 0.7816875569474508,
+              "ssim_mean": 0.8919518083558047,
+              "ssim_std": 0.03272519631182921
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.0024479800626031737,
+              "mse_std": 0.00012383571699953105,
+              "psnr_mean": 26.117978210048477,
+              "psnr_std": 0.23462430487907865,
+              "ssim_mean": 0.7604491116840448,
+              "ssim_std": 0.09673452083347822
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.0010718850660252947,
+              "mse_std": 0.0002001665732631631,
+              "psnr_mean": 29.77409882044753,
+              "psnr_std": 0.8128759645381985,
+              "ssim_mean": 0.876753209686991,
+              "ssim_std": 0.0538097528417509
+            },
+            "Median Filter": {
+              "mse_mean": 0.001649345294491463,
+              "mse_std": 0.0005297013328267764,
+              "psnr_mean": 28.058065057726054,
+              "psnr_std": 1.4536338205342032,
+              "ssim_mean": 0.845572264336828,
+              "ssim_std": 0.04380365111175653
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.0008203263823576013,
+              "mse_std": 0.0002131491667815362,
+              "psnr_mean": 31.040175774220994,
+              "psnr_std": 1.3345515337285336,
+              "ssim_mean": 0.9117649522290301,
+              "ssim_std": 0.03609472554140111
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.0013819120995901665,
+              "mse_std": 0.0004232412363593351,
+              "psnr_mean": 28.834378035966942,
+              "psnr_std": 1.531683379139343,
+              "ssim_mean": 0.8732287416707224,
+              "ssim_std": 0.05420456161108451
+            },
+            "Autoencoder": {
+              "mse_mean": 0.00293612023103313,
+              "mse_std": 0.0015698453751112763,
+              "psnr_mean": 25.710096165135166,
+              "psnr_std": 1.7490604684771462,
+              "ssim_mean": 0.7947433132733872,
+              "ssim_std": 0.07045942485422733
+            },
+            "U-Net": {
+              "mse_mean": 0.0016997212533018556,
+              "mse_std": 0.000594507449411567,
+              "psnr_mean": 27.92715904825891,
+              "psnr_std": 1.4143862012375172,
+              "ssim_mean": 0.8646086280915275,
+              "ssim_std": 0.05396926151593931
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.0024061635678197923,
+              "mse_std": 0.00011151342734879208,
+              "psnr_mean": 26.19156337546811,
+              "psnr_std": 0.20618723480749748,
+              "ssim_mean": 0.9217297618550465,
+              "ssim_std": 0.02170794562785937
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.002154919761636717,
+              "mse_std": 0.0004959365731001267,
+              "psnr_mean": 26.768628670458487,
+              "psnr_std": 0.9233337526823738,
+              "ssim_mean": 0.9349343180656433,
+              "ssim_std": 0.015100020999683623
+            },
+            "Median Filter": {
+              "mse_mean": 0.004333923012438168,
+              "mse_std": 0.0012251373500811592,
+              "psnr_mean": 23.78750947899659,
+              "psnr_std": 1.145459919346077,
+              "ssim_mean": 0.8603908204494563,
+              "ssim_std": 0.04009214974787739
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.0013611402612665946,
+              "mse_std": 0.00021638288259702036,
+              "psnr_mean": 28.714265875858842,
+              "psnr_std": 0.6778651961327671,
+              "ssim_mean": 0.9503182580596522,
+              "ssim_std": 0.015785216625162194
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.00183354505754443,
+              "mse_std": 0.0002644759017227391,
+              "psnr_mean": 27.415494127307788,
+              "psnr_std": 0.6617817538250824,
+              "ssim_mean": 0.9412440505242885,
+              "ssim_std": 0.018407642937079985
+            },
+            "Autoencoder": {
+              "mse_mean": 0.006918822641656282,
+              "mse_std": 0.0018517957979442355,
+              "psnr_mean": 21.739653439785137,
+              "psnr_std": 1.0802980201996348,
+              "ssim_mean": 0.7964863835420823,
+              "ssim_std": 0.05831283594687438
+            },
+            "U-Net": {
+              "mse_mean": 0.002700192643731923,
+              "mse_std": 0.0006663122956998767,
+              "psnr_mean": 25.810301405998086,
+              "psnr_std": 1.0291428714059956,
+              "ssim_mean": 0.9023382663726807,
+              "ssim_std": 0.04219238724352222
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.04987221036744316,
+              "mse_std": 0.004169907222402752,
+              "psnr_mean": 13.037419304854778,
+              "psnr_std": 0.3781540339308772,
+              "ssim_mean": 0.24581495486199856,
+              "ssim_std": 0.07743100053709741
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.006884994068195605,
+              "mse_std": 0.0013571656539980716,
+              "psnr_mean": 21.702041530969733,
+              "psnr_std": 0.8346463183525155,
+              "ssim_mean": 0.582851233322229,
+              "ssim_std": 0.08943187118804273
+            },
+            "Median Filter": {
+              "mse_mean": 0.008316554007197144,
+              "mse_std": 0.0015993751280985067,
+              "psnr_mean": 20.88329759369594,
+              "psnr_std": 0.8604649449427589,
+              "ssim_mean": 0.5072319763365076,
+              "ssim_std": 0.08913946750435923
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.034933602751484584,
+              "mse_std": 0.0040305433320684154,
+              "psnr_mean": 14.599241182030381,
+              "psnr_std": 0.5378120772878492,
+              "ssim_mean": 0.2941570749033743,
+              "ssim_std": 0.08820490376967119
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.045467951732980585,
+              "mse_std": 0.008168697847441928,
+              "psnr_mean": 13.505109711962458,
+              "psnr_std": 0.8829815162408877,
+              "ssim_mean": 0.2657169816431715,
+              "ssim_std": 0.09610206228293154
+            },
+            "Autoencoder": {
+              "mse_mean": 0.005528222807007133,
+              "mse_std": 0.0015645469695055338,
+              "psnr_mean": 22.692708119976487,
+              "psnr_std": 0.9492539235407123,
+              "ssim_mean": 0.6412516138446864,
+              "ssim_std": 0.0946777237648346
+            },
+            "U-Net": {
+              "mse_mean": 0.006986945177316525,
+              "mse_std": 0.000912766800111718,
+              "psnr_mean": 21.59507438391051,
+              "psnr_std": 0.5807450009613488,
+              "ssim_mean": 0.5943039204202482,
+              "ssim_std": 0.10883043419551412
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.04785706041439802,
+              "mse_std": 0.0030066078460973963,
+              "psnr_mean": 13.209334520544804,
+              "psnr_std": 0.2783052247721118,
+              "ssim_mean": 0.45494627638867025,
+              "ssim_std": 0.06437594013727009
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.011974516132056141,
+              "mse_std": 0.002533157380657887,
+              "psnr_mean": 19.303303303437065,
+              "psnr_std": 0.8403394684352741,
+              "ssim_mean": 0.6840103046786516,
+              "ssim_std": 0.052553131330377284
+            },
+            "Median Filter": {
+              "mse_mean": 0.015734608799711523,
+              "mse_std": 0.0031028569044123525,
+              "psnr_mean": 18.105573675167125,
+              "psnr_std": 0.780879019140327,
+              "ssim_mean": 0.5605894000010383,
+              "ssim_std": 0.07716939485156128
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.03480239690022257,
+              "mse_std": 0.0029209976498722934,
+              "psnr_mean": 14.599745391405621,
+              "psnr_std": 0.37447255769126525,
+              "ssim_mean": 0.514824097093783,
+              "ssim_std": 0.06723269485775177
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.04421121568351102,
+              "mse_std": 0.005741333698155688,
+              "psnr_mean": 13.585250374490624,
+              "psnr_std": 0.6106845893682087,
+              "ssim_mean": 0.4742631177256878,
+              "ssim_std": 0.07694647737909897
+            },
+            "Autoencoder": {
+              "mse_mean": 0.009659357676808419,
+              "mse_std": 0.0019292993917648545,
+              "psnr_mean": 20.231134411652768,
+              "psnr_std": 0.8258496667889352,
+              "ssim_mean": 0.7406080351736313,
+              "ssim_std": 0.059704157905431945
+            },
+            "U-Net": {
+              "mse_mean": 0.008032981516685026,
+              "mse_std": 0.0008846412509692842,
+              "psnr_mean": 20.97757681767736,
+              "psnr_std": 0.4788642898836022,
+              "ssim_mean": 0.7963002781222638,
+              "ssim_std": 0.046873878752543376
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.015416368115875484,
+              "mse_std": 0.0031581416790513513,
+              "psnr_mean": 18.20711920430614,
+              "psnr_std": 0.866399975648185,
+              "ssim_mean": 0.5330879121129193,
+              "ssim_std": 0.09465204549671652
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.004546168211602306,
+              "mse_std": 0.0010054053914480725,
+              "psnr_mean": 23.52691361386139,
+              "psnr_std": 0.9475128361090323,
+              "ssim_mean": 0.6967414092661729,
+              "ssim_std": 0.08650818886509976
+            },
+            "Median Filter": {
+              "mse_mean": 0.0011974870883157743,
+              "mse_std": 0.0005636598506270284,
+              "psnr_mean": 29.783617351690552,
+              "psnr_std": 2.4156763081848736,
+              "ssim_mean": 0.9179991719438069,
+              "ssim_std": 0.03473171887100045
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.015527650787975454,
+              "mse_std": 0.0031416061729079565,
+              "psnr_mean": 18.173884501531184,
+              "psnr_std": 0.856586354426424,
+              "ssim_mean": 0.5194905857319263,
+              "ssim_std": 0.09632165689776667
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.01424472091738309,
+              "mse_std": 0.0031360206749095885,
+              "psnr_mean": 18.566975607865373,
+              "psnr_std": 0.9518043094615265,
+              "ssim_mean": 0.5369949643291644,
+              "ssim_std": 0.09671730128029456
+            },
+            "Autoencoder": {
+              "mse_mean": 0.004590849716227058,
+              "mse_std": 0.001677796481281576,
+              "psnr_mean": 23.612336288563398,
+              "psnr_std": 1.3939558870045086,
+              "ssim_mean": 0.685484587701399,
+              "ssim_std": 0.07357291639544365
+            },
+            "U-Net": {
+              "mse_mean": 0.005104302644619494,
+              "mse_std": 0.0017861756162146061,
+              "psnr_mean": 23.17547751865754,
+              "psnr_std": 1.5025336978960837,
+              "ssim_mean": 0.6877892037380987,
+              "ssim_std": 0.07650541381644381
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.016200459419047488,
+              "mse_std": 0.0032576371531732535,
+              "psnr_mean": 17.98994361062839,
+              "psnr_std": 0.8581267114466434,
+              "ssim_mean": 0.7303984962907949,
+              "ssim_std": 0.05646308210628784
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.006035819811381855,
+              "mse_std": 0.0012264160312976404,
+              "psnr_mean": 22.27823776506227,
+              "psnr_std": 0.8558002290027139,
+              "ssim_mean": 0.8363412502116727,
+              "ssim_std": 0.03920026120181928
+            },
+            "Median Filter": {
+              "mse_mean": 0.004107485145268997,
+              "mse_std": 0.0013780428006680847,
+              "psnr_mean": 24.08133171750567,
+              "psnr_std": 1.3493545042707553,
+              "ssim_mean": 0.8777249701937339,
+              "ssim_std": 0.040565446357904156
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.01633598208666948,
+              "mse_std": 0.003236067639180042,
+              "psnr_mean": 17.951254272255774,
+              "psnr_std": 0.8453084624890838,
+              "ssim_mean": 0.7219345807132864,
+              "ssim_std": 0.058423363389094984
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.015764108773078933,
+              "mse_std": 0.003282172209672956,
+              "psnr_mean": 18.113748892347157,
+              "psnr_std": 0.8816804364800684,
+              "ssim_mean": 0.7311874820773763,
+              "ssim_std": 0.054145296861668836
+            },
+            "Autoencoder": {
+              "mse_mean": 0.008870752826898386,
+              "mse_std": 0.0019222331018175652,
+              "psnr_mean": 20.61351573748917,
+              "psnr_std": 0.8836037461801054,
+              "ssim_mean": 0.7520082458517605,
+              "ssim_std": 0.05837197607061349
+            },
+            "U-Net": {
+              "mse_mean": 0.0071182403340334524,
+              "mse_std": 0.0015490851979020356,
+              "psnr_mean": 21.573512116183498,
+              "psnr_std": 0.9113151872038722,
+              "ssim_mean": 0.8144806242526922,
+              "ssim_std": 0.048956635445230136
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.045477040988242824,
+              "mse_std": 0.006115994834253312,
+              "psnr_mean": 13.460367862132376,
+              "psnr_std": 0.5739341593975514,
+              "ssim_mean": 0.27568385099519543,
+              "ssim_std": 0.07764030163427069
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.006941827237697904,
+              "mse_std": 0.0018944098329905978,
+              "psnr_mean": 21.751226654033015,
+              "psnr_std": 1.2177366852728928,
+              "ssim_mean": 0.5952548980712891,
+              "ssim_std": 0.08519670458220235
+            },
+            "Median Filter": {
+              "mse_mean": 0.0021132508359074484,
+              "mse_std": 0.0009661542135696341,
+              "psnr_mean": 27.18341683124374,
+              "psnr_std": 1.9566573421420084,
+              "ssim_mean": 0.8888515865624841,
+              "ssim_std": 0.0374061185829741
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.04528384945179179,
+              "mse_std": 0.005895099679713604,
+              "psnr_mean": 13.476404906014187,
+              "psnr_std": 0.5550959581597974,
+              "ssim_mean": 0.25183268536382647,
+              "ssim_std": 0.082239237525045
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.041963096175901986,
+              "mse_std": 0.006452185783744088,
+              "psnr_mean": 13.82183348954527,
+              "psnr_std": 0.6611682094180189,
+              "ssim_mean": 0.27720486495032237,
+              "ssim_std": 0.07942329345177852
+            },
+            "Autoencoder": {
+              "mse_mean": 0.009335334608360652,
+              "mse_std": 0.002239218890299948,
+              "psnr_mean": 20.415337441736618,
+              "psnr_std": 1.000525023396491,
+              "ssim_mean": 0.5232099236837074,
+              "ssim_std": 0.099629267983938
+            },
+            "U-Net": {
+              "mse_mean": 0.017958782467921975,
+              "mse_std": 0.004049071410949318,
+              "psnr_mean": 17.56256976996002,
+              "psnr_std": 0.9502298556158433,
+              "ssim_mean": 0.42462940769853874,
+              "ssim_std": 0.09619070767774589
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.04824267425440016,
+              "mse_std": 0.006682027826741942,
+              "psnr_mean": 13.206777275680391,
+              "psnr_std": 0.5968992322608051,
+              "ssim_mean": 0.4749194609939604,
+              "ssim_std": 0.05597981014858151
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.012474215228870609,
+              "mse_std": 0.0028677715623550604,
+              "psnr_mean": 19.146951436348523,
+              "psnr_std": 0.9515646176204698,
+              "ssim_mean": 0.6785050233952085,
+              "ssim_std": 0.048831960084127136
+            },
+            "Median Filter": {
+              "mse_mean": 0.006020900338731115,
+              "mse_std": 0.0018469911082811539,
+              "psnr_mean": 22.382477969110095,
+              "psnr_std": 1.2187504443427366,
+              "ssim_mean": 0.8483070637050428,
+              "ssim_std": 0.041133709363865484
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.04766308481122534,
+              "mse_std": 0.006487567092945491,
+              "psnr_mean": 13.257761732929554,
+              "psnr_std": 0.5854826341612294,
+              "ssim_mean": 0.45328881462713827,
+              "ssim_std": 0.06342772220578659
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.04657933750262746,
+              "mse_std": 0.007694418659253218,
+              "psnr_mean": 13.376862464603994,
+              "psnr_std": 0.7155438785199761,
+              "ssim_mean": 0.4751692275355633,
+              "ssim_std": 0.057854191819891286
+            },
+            "Autoencoder": {
+              "mse_mean": 0.014219169306076723,
+              "mse_std": 0.0024969820697248323,
+              "psnr_mean": 18.535281052300327,
+              "psnr_std": 0.739464098965174,
+              "ssim_mean": 0.6613162296607082,
+              "ssim_std": 0.06111494611043737
+            },
+            "U-Net": {
+              "mse_mean": 0.020977702088938965,
+              "mse_std": 0.0037050693730639964,
+              "psnr_mean": 16.849344758988163,
+              "psnr_std": 0.7634121939724351,
+              "ssim_mean": 0.6318927700806382,
+              "ssim_std": 0.05690895126465688
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.004515576081496153,
+              "mse_std": 0.0011287233203093933,
+              "psnr_mean": 23.62443742273337,
+              "psnr_std": 1.3204792113622223,
+              "ssim_mean": 0.6894340864313182,
+              "ssim_std": 0.1210682596252043
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.0016151999234136208,
+              "mse_std": 0.0003986876869395825,
+              "psnr_mean": 28.06553886197946,
+              "psnr_std": 1.1933772917087362,
+              "ssim_mean": 0.8302904274036635,
+              "ssim_std": 0.07907043354944132
+            },
+            "Median Filter": {
+              "mse_mean": 0.0021136777125434266,
+              "mse_std": 0.0006113392486708882,
+              "psnr_mean": 26.9399370992715,
+              "psnr_std": 1.326538737111446,
+              "ssim_mean": 0.805615615488878,
+              "ssim_std": 0.06367771853479239
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.0011854555562008028,
+              "mse_std": 0.00028813104736453884,
+              "psnr_mean": 29.410877754613495,
+              "psnr_std": 1.2003096271597742,
+              "ssim_mean": 0.8754990020794655,
+              "ssim_std": 0.04259584483125724
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.0023633760092464243,
+              "mse_std": 0.0004925918064030648,
+              "psnr_mean": 26.373570194891965,
+              "psnr_std": 1.0217624288951572,
+              "ssim_mean": 0.7946829595672551,
+              "ssim_std": 0.06910576780999116
+            },
+            "Autoencoder": {
+              "mse_mean": 0.0029661443827328185,
+              "mse_std": 0.0015721884290261017,
+              "psnr_mean": 25.66258251400367,
+              "psnr_std": 1.7460860210819356,
+              "ssim_mean": 0.7908482876286578,
+              "ssim_std": 0.06932934284012655
+            },
+            "U-Net": {
+              "mse_mean": 0.0017110054347244596,
+              "mse_std": 0.0006059030156094009,
+              "psnr_mean": 27.892776872168486,
+              "psnr_std": 1.385247639335488,
+              "ssim_mean": 0.8610553256611326,
+              "ssim_std": 0.05242142615210731
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.0044735974069070455,
+              "mse_std": 0.0007152805427597842,
+              "psnr_mean": 23.55151743081652,
+              "psnr_std": 0.7200481732576614,
+              "ssim_mean": 0.8803880716625013,
+              "ssim_std": 0.03404096279753779
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.002752883694614489,
+              "mse_std": 0.0006107235379343048,
+              "psnr_mean": 25.698828021639297,
+              "psnr_std": 0.8971165850618645,
+              "ssim_mean": 0.9179947031171698,
+              "ssim_std": 0.020472086084294787
+            },
+            "Median Filter": {
+              "mse_mean": 0.004960030836907072,
+              "mse_std": 0.0012802191203889004,
+              "psnr_mean": 23.173639854383413,
+              "psnr_std": 1.0318779252644175,
+              "ssim_mean": 0.8448910148520219,
+              "ssim_std": 0.04087839482080168
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.0019390174271908549,
+              "mse_std": 0.00027000289182955685,
+              "psnr_mean": 27.16539538381424,
+              "psnr_std": 0.5963558998424972,
+              "ssim_mean": 0.9355417924716061,
+              "ssim_std": 0.01678406322701299
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.0029812083507183926,
+              "mse_std": 0.00046062525457156586,
+              "psnr_mean": 25.30859752932009,
+              "psnr_std": 0.6801574655115916,
+              "ssim_mean": 0.9143693115478172,
+              "ssim_std": 0.0249459139518076
+            },
+            "Autoencoder": {
+              "mse_mean": 0.006998987439994242,
+              "mse_std": 0.0018778787752282938,
+              "psnr_mean": 21.690239592400616,
+              "psnr_std": 1.0829003377134745,
+              "ssim_mean": 0.7943493105415115,
+              "ssim_std": 0.0580503189577182
+            },
+            "U-Net": {
+              "mse_mean": 0.002772645356121596,
+              "mse_std": 0.0006566503933516705,
+              "psnr_mean": 25.68557848925006,
+              "psnr_std": 0.9870092088101623,
+              "ssim_mean": 0.9018656051248536,
+              "ssim_std": 0.04062318071377922
+            }
+          }
+        }
+      }
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "groups": {
+        "low": {
+          "images": 134,
+          "mean_gradient": 0.03803370112323883,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.017032477103033593,
+              "mse_std": 0.003873244680036116,
+              "psnr_mean": 17.83449870862568,
+              "psnr_std": 1.2328993382411266,
+              "ssim_mean": 0.4618730407152603,
+              "ssim_std": 0.12150129047850765
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.004945322427260314,
+              "mse_std": 0.0011632670641397373,
+              "psnr_mean": 23.206252516775884,
+              "psnr_std": 1.2213448021430486,
+              "ssim_mean": 0.6617385042247488,
+              "ssim_std": 0.11637600364165179
+            },
+            "Median Filter": {
+              "mse_mean": 0.00496212608555399,
+              "mse_std": 0.0011781922654803402,
+              "psnr_mean": 23.18597687376257,
+              "psnr_std": 1.1836191807101941,
+              "ssim_mean": 0.654896277322698,
+              "ssim_std": 0.10154865716380487
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.006633497564096928,
+              "mse_std": 0.002007338595497002,
+              "psnr_mean": 22.03994016906988,
+              "psnr_std": 1.634414176212999,
+              "ssim_mean": 0.623644174702132,
+              "ssim_std": 0.12678484179706503
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.004607363111204429,
+              "mse_std": 0.001266060544907698,
+              "psnr_mean": 23.561996497562305,
+              "psnr_std": 1.3894908517726803,
+              "ssim_mean": 0.7106516979523559,
+              "ssim_std": 0.057360958523149985
+            },
+            "Autoencoder": {
+              "mse_mean": 0.003408676353019787,
+              "mse_std": 0.001592254166292856,
+              "psnr_mean": 24.984951534800686,
+              "psnr_std": 1.5706755874492129,
+              "ssim_mean": 0.7539513920670124,
+              "ssim_std": 0.070439057914824
+            },
+            "U-Net": {
+              "mse_mean": 0.0021120295030884048,
+              "mse_std": 0.000719676956192717,
+              "psnr_mean": 26.953438147417558,
+              "psnr_std": 1.2992375745210458,
+              "ssim_mean": 0.8260297904263681,
+              "ssim_std": 0.05256063446706
+            }
+          }
+        },
+        "high": {
+          "images": 133,
+          "mean_gradient": 0.0784737145934338,
+          "quality": {
+            "Noisy Input": {
+              "mse_mean": 0.01660104832315467,
+              "mse_std": 0.0022859294948045466,
+              "psnr_mean": 17.84169802370964,
+              "psnr_std": 0.6196145562920435,
+              "ssim_mean": 0.7032988833305531,
+              "ssim_std": 0.056696874069493364
+            },
+            "Gaussian Filter": {
+              "mse_mean": 0.006210416091200113,
+              "mse_std": 0.0011052713890990706,
+              "psnr_mean": 22.134066837157963,
+              "psnr_std": 0.7456648390774411,
+              "ssim_mean": 0.8342328873792089,
+              "ssim_std": 0.0368670108604131
+            },
+            "Median Filter": {
+              "mse_mean": 0.008209060145562464,
+              "mse_std": 0.0015495184299940718,
+              "psnr_mean": 20.927732708010844,
+              "psnr_std": 0.7688308294468652,
+              "ssim_mean": 0.7721290969310847,
+              "ssim_std": 0.04893666005453249
+            },
+            "Bilateral Filter": {
+              "mse_mean": 0.008053382243646767,
+              "mse_std": 0.001288524738656703,
+              "psnr_mean": 20.997185539987793,
+              "psnr_std": 0.7090386571997254,
+              "ssim_mean": 0.8081613420543814,
+              "ssim_std": 0.04412137046724277
+            },
+            "Non-Local Means": {
+              "mse_mean": 0.007971265945799309,
+              "mse_std": 0.0012150569235578074,
+              "psnr_mean": 21.033226807796602,
+              "psnr_std": 0.6446844619725065,
+              "ssim_mean": 0.8150285150771751,
+              "ssim_std": 0.04046405999079294
+            },
+            "Autoencoder": {
+              "mse_mean": 0.007607125387250961,
+              "mse_std": 0.001935465132496375,
+              "psnr_mean": 21.314498620997597,
+              "psnr_std": 1.0281403434464713,
+              "ssim_mean": 0.7833700224869233,
+              "ssim_std": 0.05616113993076278
+            },
+            "U-Net": {
+              "mse_mean": 0.0035451575024860694,
+              "mse_std": 0.0006986777000544396,
+              "psnr_mean": 24.58228001049744,
+              "psnr_std": 0.8151812197355246,
+              "ssim_mean": 0.8937881131817523,
+              "ssim_std": 0.03273223785280127
+            }
+          }
+        }
+      }
+    }
+  ],
+  "rows": [
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.019981854898251168,
+      "mse_std": 0.0015532602858336713,
+      "psnr_mean": 17.007401716423356,
+      "psnr_std": 0.35013190652722986,
+      "ssim_mean": 0.5367129716090858,
+      "ssim_std": 0.12936350256156876,
+      "latency_ms_mean": 0.0028742525,
+      "latency_ms_std": 0.001367462600491783
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.005888428517825662,
+      "mse_std": 0.0024142917014842048,
+      "psnr_mean": 22.648243822815683,
+      "psnr_std": 1.7466615112599915,
+      "ssim_mean": 0.7435058850049973,
+      "ssim_std": 0.06414524004037114,
+      "latency_ms_mean": 0.17955030749999998,
+      "latency_ms_std": 0.07744446632667142
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.006914683546231042,
+      "mse_std": 0.0016098256955572358,
+      "psnr_mean": 21.713139674007106,
+      "psnr_std": 0.9724938497656467,
+      "ssim_mean": 0.6979682151228189,
+      "ssim_std": 0.0920201875831341,
+      "latency_ms_mean": 0.13708934,
+      "latency_ms_std": 0.05744301636717382
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.008914538241431381,
+      "mse_std": 0.0009983770696951656,
+      "psnr_mean": 20.52781079039811,
+      "psnr_std": 0.50866210929879,
+      "ssim_mean": 0.6689551353827119,
+      "ssim_std": 0.11857348400252868,
+      "latency_ms_mean": 0.26313657749999997,
+      "latency_ms_std": 0.1335763603042806
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.011462921091517612,
+      "mse_std": 0.003633697640889614,
+      "psnr_mean": 19.679800198638635,
+      "psnr_std": 1.664849442861598,
+      "ssim_mean": 0.6572112875059247,
+      "ssim_std": 0.119286223595915,
+      "latency_ms_mean": 11.050353909999998,
+      "latency_ms_std": 2.45016604979923
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "Autoencoder",
+      "condition": "matched",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.005382049162955364,
+      "mse_std": 0.0022822117064342944,
+      "psnr_mean": 23.066647259775756,
+      "psnr_std": 1.8276053987551377,
+      "ssim_mean": 0.7701774406433105,
+      "ssim_std": 0.06920814622233529,
+      "latency_ms_mean": 3.6276828475,
+      "latency_ms_std": 2.0684906519112647
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.15,
+      "method": "U-Net",
+      "condition": "matched",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.0028474313234822307,
+      "mse_std": 0.0008293538845585285,
+      "psnr_mean": 25.637989722402736,
+      "psnr_std": 1.2740237012715843,
+      "ssim_mean": 0.8585668857395649,
+      "ssim_std": 0.05522124268122708,
+      "latency_ms_mean": 9.035572932500001,
+      "latency_ms_std": 2.9478041567382656
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0024206534379045885,
+      "mse_std": 0.0001318164954811937,
+      "psnr_mean": 26.16757112330772,
+      "psnr_std": 0.24920044137556102,
+      "ssim_mean": 0.8521775244921446,
+      "ssim_std": 0.09066579999355663,
+      "latency_ms_mean": 0.0026859824999999997,
+      "latency_ms_std": 0.0011791071398281627
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0015705751240581117,
+      "mse_std": 0.0005661799329807375,
+      "psnr_mean": 28.29741058238416,
+      "psnr_std": 1.4810975471113612,
+      "ssim_mean": 0.9117301602661609,
+      "ssim_std": 0.04274617006846366,
+      "latency_ms_mean": 0.1595836575,
+      "latency_ms_std": 0.06335326640580731
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0028611644762521877,
+      "mse_std": 0.0014010682109925517,
+      "psnr_mean": 25.9389050111985,
+      "psnr_std": 2.128391914978182,
+      "ssim_mean": 0.8578432330489159,
+      "ssim_std": 0.04352057255797933,
+      "latency_ms_mean": 0.12316706250000001,
+      "latency_ms_std": 0.054121362585568676
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.001103634924979606,
+      "mse_std": 0.0002998443564550506,
+      "psnr_mean": 29.75932630354121,
+      "psnr_std": 1.352685333408573,
+      "ssim_mean": 0.9316885983943939,
+      "ssim_std": 0.030986461845583638,
+      "latency_ms_mean": 0.21310119749999998,
+      "latency_ms_std": 0.08248064707983621
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0016376490113295362,
+      "mse_std": 0.00038178619595845975,
+      "psnr_mean": 28.004645004353097,
+      "psnr_std": 1.214775653722188,
+      "ssim_mean": 0.9091246871650219,
+      "ssim_std": 0.04615774721506169,
+      "latency_ms_mean": 10.0421292625,
+      "latency_ms_std": 1.9605462897263235
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.004741640543694467,
+      "mse_std": 0.002239876928959323,
+      "psnr_mean": 23.71941325266572,
+      "psnr_std": 2.089049423262887,
+      "ssim_mean": 0.8000288514792919,
+      "ssim_std": 0.06428908647664798,
+      "latency_ms_mean": 3.064753225,
+      "latency_ms_std": 0.9947361981149773
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.05,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.002189457327345679,
+      "mse_std": 0.0007237294391831101,
+      "psnr_mean": 26.835353652419336,
+      "psnr_std": 1.469050946146556,
+      "ssim_mean": 0.8832758024334908,
+      "ssim_std": 0.05195762462182234,
+      "latency_ms_mean": 7.790119590000001,
+      "latency_ms_std": 2.1416496301142636
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.04855665865605039,
+      "mse_std": 0.00380563096872209,
+      "psnr_mean": 13.151200882421783,
+      "psnr_std": 0.34730293842539844,
+      "ssim_mean": 0.35550266549922527,
+      "ssim_std": 0.11185002551127522,
+      "latency_ms_mean": 0.0028608200000000005,
+      "latency_ms_std": 0.001566842476958038
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.009290089290430131,
+      "mse_std": 0.00286832612516031,
+      "psnr_mean": 20.512682721045156,
+      "psnr_std": 1.283766330183716,
+      "ssim_mean": 0.6439168237149715,
+      "ssim_std": 0.08332796079133764,
+      "latency_ms_mean": 0.171206655,
+      "latency_ms_std": 0.07099047846321346
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.011741814700915159,
+      "mse_std": 0.0037980398525441447,
+      "psnr_mean": 19.519534740136955,
+      "psnr_std": 1.3732160411412155,
+      "ssim_mean": 0.5447851163893938,
+      "ssim_std": 0.08819017153736364,
+      "latency_ms_mean": 0.22660354750000003,
+      "latency_ms_std": 0.10285628858459625
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.03455782928259352,
+      "mse_std": 0.003596900580187488,
+      "psnr_mean": 14.639405161000466,
+      "psnr_std": 0.47204487489930436,
+      "ssim_mean": 0.4115264517813921,
+      "ssim_std": 0.12000412797790384,
+      "latency_ms_mean": 0.23279455249999997,
+      "latency_ms_std": 0.0955899628877543
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.04453573953703578,
+      "mse_std": 0.0073489413682343825,
+      "psnr_mean": 13.581347094073008,
+      "psnr_std": 0.8028853325626725,
+      "ssim_mean": 0.3769931702688336,
+      "ssim_std": 0.1250021068390065,
+      "latency_ms_mean": 10.20657746,
+      "latency_ms_std": 1.7408340490386867
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.007360375408529334,
+      "mse_std": 0.0023409710915991257,
+      "psnr_mean": 21.533900046869867,
+      "psnr_std": 1.3137984774382097,
+      "ssim_mean": 0.7027548824995756,
+      "ssim_std": 0.08883778001666207,
+      "latency_ms_mean": 3.5772315574999998,
+      "latency_ms_std": 5.192915214780771
+    },
+    {
+      "noise": "gaussian",
+      "intensity": 0.25,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.007424924667143006,
+      "mse_std": 0.0009680875979599754,
+      "psnr_mean": 21.330599988295344,
+      "psnr_std": 0.5751705905796327,
+      "ssim_mean": 0.7076095893234015,
+      "ssim_std": 0.11431134898255316,
+      "latency_ms_mean": 8.257986185,
+      "latency_ms_std": 1.966499624293501
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.015909673801255856,
+      "mse_std": 0.003210957628292939,
+      "psnr_mean": 18.069423692806886,
+      "psnr_std": 0.8636787352122133,
+      "ssim_mean": 0.6412634731829167,
+      "ssim_std": 0.10906472491527015,
+      "latency_ms_mean": 0.003112045,
+      "latency_ms_std": 0.003237105360962939
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.005282307591049934,
+      "mse_std": 0.001276980780847524,
+      "psnr_mean": 22.895389657897812,
+      "psnr_std": 1.037078435053051,
+      "ssim_mean": 0.7760525138676166,
+      "ssim_std": 0.08472186054394944,
+      "latency_ms_mean": 0.1718782125,
+      "latency_ms_std": 0.06919430773725063
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0025192554206557873,
+      "mse_std": 0.0015392013436738411,
+      "psnr_mean": 26.85414731617966,
+      "psnr_std": 2.9412770211968153,
+      "ssim_mean": 0.8985506816208363,
+      "ssim_std": 0.04217704704291685,
+      "latency_ms_mean": 0.13354848249999998,
+      "latency_ms_std": 0.06280420555766703
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.01603613448316342,
+      "mse_std": 0.003193059040477538,
+      "psnr_mean": 18.032802482883834,
+      "psnr_std": 0.852421280662379,
+      "ssim_mean": 0.6300831339880824,
+      "ssim_std": 0.11198822532307527,
+      "latency_ms_mean": 0.1617901675,
+      "latency_ms_std": 0.08672682715448804
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.015169468567355314,
+      "mse_std": 0.003277659757987872,
+      "psnr_mean": 18.29018547401233,
+      "psnr_std": 0.9336128654875312,
+      "ssim_mean": 0.6430769747495652,
+      "ssim_std": 0.10811525702021499,
+      "latency_ms_mean": 12.2225303025,
+      "latency_ms_std": 6.808743833721923
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.006560780716717992,
+      "mse_std": 0.002400168127296751,
+      "psnr_mean": 22.121624297250374,
+      "psnr_std": 1.6212519735069202,
+      "ssim_mean": 0.7270719654858112,
+      "ssim_std": 0.0737803709621499,
+      "latency_ms_mean": 3.469642215,
+      "latency_ms_std": 1.2852985351174115
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.05,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.006143187957524736,
+      "mse_std": 0.0018289774611030065,
+      "psnr_mean": 22.313465532949593,
+      "psnr_std": 1.341430964608938,
+      "ssim_mean": 0.7571554981917142,
+      "ssim_std": 0.08234392893932238,
+      "latency_ms_mean": 8.6034040925,
+      "latency_ms_std": 2.4089479789829364
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.04725247593627472,
+      "mse_std": 0.006376738309280638,
+      "psnr_mean": 13.294763530479639,
+      "psnr_std": 0.5812652408551344,
+      "ssim_mean": 0.3790248781256378,
+      "ssim_std": 0.10556881806913201,
+      "latency_ms_mean": 0.003027305,
+      "latency_ms_std": 0.0020707813421447954
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.009622185509451243,
+      "mse_std": 0.0032272326713549127,
+      "psnr_mean": 20.412069664860102,
+      "psnr_std": 1.4798838077603107,
+      "ssim_mean": 0.6453693456202746,
+      "ssim_std": 0.07699419861995728,
+      "latency_ms_mean": 0.1649047325,
+      "latency_ms_std": 0.08230252638550012
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.003943592458496566,
+      "mse_std": 0.002120265596640375,
+      "psnr_mean": 24.699733598419062,
+      "psnr_std": 2.497782326820167,
+      "ssim_mean": 0.8682656797766686,
+      "ssim_std": 0.044958102393356604,
+      "latency_ms_mean": 0.12624882750000002,
+      "latency_ms_std": 0.07564226653913633
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.04685872811009562,
+      "mse_std": 0.006172235591544071,
+      "psnr_mean": 13.32916291899026,
+      "psnr_std": 0.5662358571664349,
+      "ssim_mean": 0.3557927930355072,
+      "ssim_std": 0.11064630090644074,
+      "latency_ms_mean": 0.2567624125,
+      "latency_ms_std": 0.19216219870226128
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.044718388924366664,
+      "mse_std": 0.007168244968587307,
+      "psnr_mean": 13.550348527207488,
+      "psnr_std": 0.6926790804513359,
+      "ssim_mean": 0.3802706584334373,
+      "ssim_std": 0.10584159411465753,
+      "latency_ms_mean": 10.4884177,
+      "latency_ms_std": 4.024516275224413
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.011649922235343477,
+      "mse_std": 0.00297959011414947,
+      "psnr_mean": 19.479492826562772,
+      "psnr_std": 1.1243511774605948,
+      "ssim_mean": 0.6024480891227723,
+      "ssim_std": 0.10093443907230437,
+      "latency_ms_mean": 3.4570422775,
+      "latency_ms_std": 4.0863940834926415
+    },
+    {
+      "noise": "salt_pepper",
+      "intensity": 0.15,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.01966218069849588,
+      "mse_std": 0.004026882869315103,
+      "psnr_mean": 17.154315577656167,
+      "psnr_std": 0.8906786737285413,
+      "ssim_mean": 0.5354873021319508,
+      "ssim_std": 0.11636065099182845,
+      "latency_ms_mean": 7.8303644675,
+      "latency_ms_std": 2.3309450964573166
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.004419271276868311,
+      "mse_std": 0.0009564326108649483,
+      "psnr_mean": 23.663839537371047,
+      "psnr_std": 1.061462798967665,
+      "ssim_mean": 0.7990687062591314,
+      "ssim_std": 0.11240869570431154,
+      "latency_ms_mean": 0.0023645525,
+      "latency_ms_std": 0.0016478993073740123
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0021248344361545473,
+      "mse_std": 0.0006824398642271929,
+      "psnr_mean": 26.946847818795558,
+      "psnr_std": 1.4037282652442373,
+      "ssim_mean": 0.883371784389019,
+      "ssim_std": 0.06329786276549593,
+      "latency_ms_mean": 0.13741427,
+      "latency_ms_std": 0.06643809127079961
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0033921940789553434,
+      "mse_std": 0.0014879704180764466,
+      "psnr_mean": 25.09670922188293,
+      "psnr_std": 1.8905556566556891,
+      "ssim_mean": 0.8327033956348896,
+      "ssim_std": 0.054851839320402454,
+      "latency_ms_mean": 0.09821601,
+      "latency_ms_std": 0.04363195879627569
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.0015643777502592521,
+      "mse_std": 0.00040619537685405353,
+      "psnr_mean": 28.22317817434927,
+      "psnr_std": 1.2605625483192728,
+      "ssim_mean": 0.9089052054286003,
+      "ssim_std": 0.038998002068670025,
+      "latency_ms_mean": 0.18020816750000002,
+      "latency_ms_std": 0.06851411036454055
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.002672458830067188,
+      "mse_std": 0.0005301130495397165,
+      "psnr_mean": 25.825317714506973,
+      "psnr_std": 0.9395106974911932,
+      "ssim_mean": 0.8629825462400913,
+      "ssim_std": 0.06894591008188627,
+      "latency_ms_mean": 9.344206054999999,
+      "latency_ms_std": 1.8770710146438845
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.004790963761334318,
+      "mse_std": 0.0022668903829367454,
+      "psnr_mean": 23.67577447456439,
+      "psnr_std": 2.091684583095836,
+      "ssim_mean": 0.7976098787784577,
+      "ssim_std": 0.06379246225001121,
+      "latency_ms_mean": 2.8730107625,
+      "latency_ms_std": 0.8250396560354485
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.1,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.0022262190628727515,
+      "mse_std": 0.0007308958481446813,
+      "psnr_mean": 26.75826296945486,
+      "psnr_std": 1.452128647153285,
+      "ssim_mean": 0.8818763601779938,
+      "ssim_std": 0.05065989091960813,
+      "latency_ms_mean": 7.176095055000001,
+      "latency_ms_std": 1.854432210528409
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Noisy Input",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.016536405451262202,
+      "mse_std": 0.0031700194034592686,
+      "psnr_mean": 17.909907405843516,
+      "psnr_std": 0.9568198066113245,
+      "ssim_mean": 0.5947217751294375,
+      "ssim_std": 0.1331621919645834,
+      "latency_ms_mean": 0.0020202799999999997,
+      "latency_ms_std": 0.0007524285391982417
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Gaussian Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.005463618868017559,
+      "mse_std": 0.0012658020997077476,
+      "psnr_mean": 22.75221957571429,
+      "psnr_std": 1.0930897616852935,
+      "ssim_mean": 0.7618374142050743,
+      "ssim_std": 0.10623565141977916,
+      "latency_ms_mean": 0.12264206999999999,
+      "latency_ms_std": 0.05344168830098934
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Median Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.006392898072811253,
+      "mse_std": 0.0018754764059028194,
+      "psnr_mean": 22.133924405117597,
+      "psnr_std": 1.320108183353786,
+      "ssim_mean": 0.7261851278692484,
+      "ssim_std": 0.09050668623521116,
+      "latency_ms_mean": 0.0853474875,
+      "latency_ms_std": 0.02793260270713855
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Bilateral Filter",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.00720213272716997,
+      "mse_std": 0.0017766317311115267,
+      "psnr_mean": 21.58958872693888,
+      "psnr_std": 1.28659627856486,
+      "ssim_mean": 0.7294200208038092,
+      "ssim_std": 0.11546317482106624,
+      "latency_ms_mean": 0.1608294875,
+      "latency_ms_std": 0.05076834242857298
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Non-Local Means",
+      "condition": "n/a",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 0,
+      "mse_mean": 0.006366417061403657,
+      "mse_std": 0.0018088473776546631,
+      "psnr_mean": 22.168124400439464,
+      "psnr_std": 1.4253686746924839,
+      "ssim_mean": 0.7667251446843147,
+      "ssim_std": 0.06477143586028758,
+      "latency_ms_mean": 7.9886729875,
+      "latency_ms_std": 1.399601038517885
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "Autoencoder",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 42115,
+      "mse_mean": 0.005299382561196144,
+      "mse_std": 0.002349450622714486,
+      "psnr_mean": 23.173358402273138,
+      "psnr_std": 1.9311140580305695,
+      "ssim_mean": 0.7766954101622104,
+      "ssim_std": 0.06581197831571226,
+      "latency_ms_mean": 2.4491778075,
+      "latency_ms_std": 0.6502951238656841
+    },
+    {
+      "noise": "poisson",
+      "intensity": 0.2,
+      "method": "U-Net",
+      "condition": "unseen",
+      "images": 400,
+      "device": "cpu",
+      "parameters": 467875,
+      "mse_mean": 0.002785332094048123,
+      "mse_std": 0.0008697219030277852,
+      "psnr_mean": 25.76417052071307,
+      "psnr_std": 1.386975742787292,
+      "ssim_mean": 0.8639477954804897,
+      "ssim_std": 0.05175400705163296,
+      "latency_ms_mean": 6.4943973349999995,
+      "latency_ms_std": 1.5106457258041404
+    }
+  ]
+}

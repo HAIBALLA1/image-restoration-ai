@@ -1,0 +1,16 @@
+# Initial repository audit
+
+Scope: all nine tracked Python files, Hydra groups, requirements, Docker and Compose configuration, README and the legacy reconstruction asset. The initial worktree was clean.
+
+| Area | Observation | Proposed corrective action |
+| --- | --- | --- |
+| Entry points | `run_train.py` and both evaluation scripts require a missing `data/cifar10.yaml` Hydra group. Tests patch `sys.path`; the loader test calls a nonexistent keyword interface. | Package importable entry points and ship Hydra configs in the wheel. Test without a network download. |
+| Data | CIFAR-10 official train/test splits via torchvision. Training flips and crops before standardization with fixed channel statistics. No validation split. | Split official training deterministically before augmentation. Use the official test partition only for evaluation. Support local natural images and a generated fixture. |
+| Model | RGB BCHW → 32×32×32 → 32×16×16 → 64×16×16 → 64×8×8 → 32×16×16 → 32×32×32 → 3×32×32 (per sample). Architecture uses Conv-BN-ReLU, max pooling, transposed convolution and a linear output. Pooling truncates spatial sizes outside multiples of four and small inputs fail. Linear output fits standardized targets but is unbounded. | Keep the encoder/decoder and configurable widths. Pad/crop arbitrary sizes and train with RGB float targets in [0,1] and a sigmoid output. Add U-Net skips in a separate model. |
+| Noise | Gaussian noise is unbounded and applied in standardized coordinates. A random batch-wide sigma is sampled during training. Fixed test sigma does not fix the noise realization and global RNG use couples validation to training. | Apply controlled degradations in pixel coordinates. Seed eval noise per sample. |
+| Training | MSE, Adam, StepLR, unweighted batch average and best weight-only checkpoint selected on the official test set. No resume, early stopping or AMP. | Size-weight epoch statistics, select on validation and persist optimizer/scheduler/scaler and epoch state. |
+| Evaluation | Standalone eval reports standardized-space MSE; benchmark reports clipped pixel-space MSE and PSNR of aggregate MSE. Metrics, normalization, plotting and checkpoint loading are duplicated. No SSIM, dispersion, timing or classical controls. | Share pixel-space per-image metrics and a paired benchmark, validation-only baseline selection and synchronized timing. |
+| Dependencies | CPU-only PyTorch 2.2/torchvision 0.17 pins, no NumPy upper bound despite old wheel ABI, unused pandas/seaborn/scikit-learn, no package metadata or CI. Docker runs as root with unused build packages. Compose service names contradict the README. | Declare compatible dependencies in pyproject, validate with CPU wheels and develop CI and non-root Docker paths. |
+| Legacy results | The tracked PNG has no accompanying configuration, checkpoint or metric output. The README advertises a license without a license file. | Preserve the original asset as historical material. Publish only newly traceable results and remove the unsupported license badge. |
+
+The original model topology, CIFAR-10 reference, Hydra overrides, StepLR and MLflow concepts are reusable. The pixel-space change requires retraining legacy weights.

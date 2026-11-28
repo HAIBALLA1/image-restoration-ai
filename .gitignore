@@ -1,69 +1,51 @@
-# =========================
-# Environnements virtuels
-# =========================
+# Python and local environments
 .venv/
 venv/
 env/
 ENV/
-
-# =========================
-# Python
-# =========================
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 *.so
 *.egg-info/
 build/
 dist/
 
-# =========================
-# Données / modèles
-# =========================
-data/
+# Data, weights and tracking
+/data/
 datasets/
 *.pt
 *.pth
 *.ckpt
-
-# =========================
-# Logs / outputs / tracking
-# =========================
+checkpoints/
 logs/
 runs/
-checkpoints/
 outputs/
 artifacts/
 mlruns/
+mlartifacts/
 .hydra/
 wandb/
-
-# =========================
-# DB (MLflow sqlite etc.)
-# =========================
 *.db
 *.sqlite
 *.sqlite3
+mlflow.db-*
+results/local/
+results/benchmark/
 
-# =========================
-# Jupyter / Colab
-# =========================
+# Development and local credentials
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
-
-# =========================
-# IDE
-# =========================
 .vscode/
 .idea/
-
-# =========================
-# OS
-# =========================
 .DS_Store
 Thumbs.db
-
-# =========================
-# Misc
-# =========================
 *.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key

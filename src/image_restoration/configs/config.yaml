@@ -1,0 +1,48 @@
+defaults:
+  - data: synthetic
+  - model: dae
+  - _self_
+
+seed: 42
+device: auto
+cpu_threads: 2
+experiment: image-restoration
+output: checkpoints/${model.name}
+noise:
+  kind: gaussian
+  intensity: 0.15
+training:
+  batch_size: 16
+  workers: 0
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 12
+  optimizer: adam
+  loss: mse
+  patience: 5
+  step_size: 6
+  gamma: 0.5
+  amp: true
+  resume: null
+tracking:
+  enabled: false
+  uri: sqlite:///mlflow.db
+benchmark:
+  output: results/benchmark
+  assets: ${benchmark.output}/assets
+  dae: checkpoints/dae/best.pt
+  unet: checkpoints/unet/best.pt
+  warmup: 3
+  gaussian: [0.05, 0.15, 0.25]
+  salt_pepper: [0.05, 0.15]
+  poisson: [0.1, 0.2]
+  baseline_grid:
+    gaussian: [{ksize: 3, sigmaX: 0.6}, {ksize: 5, sigmaX: 1.1}]
+    median: [{ksize: 3}, {ksize: 5}]
+    bilateral: [{d: 5, sigmaColor: 0.12, sigmaSpace: 3}, {d: 7, sigmaColor: 0.25, sigmaSpace: 5}]
+    nlm: [{h: 5, hColor: 5}, {h: 12, hColor: 12}]
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S-%f}
+  job:
+    chdir: false

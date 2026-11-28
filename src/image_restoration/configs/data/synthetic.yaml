@@ -1,0 +1,11 @@
+name: synthetic
+root: data
+size: 32
+count: 192
+validation_fraction: 0.15
+test_fraction: 0.15
+augment: true
+download: false
+train_limit: null
+validation_limit: null
+test_limit: null
